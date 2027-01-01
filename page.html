@@ -1,0 +1,87 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>采序 · 采购与预算管理</title><style>
+*{box-sizing:border-box}body{margin:0;color:#1b3246;background:#f5f6f8;font:15px/1.65 system-ui,"Microsoft YaHei",sans-serif;--accent:#12685c;--mist:#e1f3ec}
+main{max-width:1130px;margin:auto;padding:26px 26px 60px}header,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{border-bottom:1px solid #dce2e6;padding-bottom:18px;color:#506476;font-size:13px}header b{font-size:17px;color:var(--accent);letter-spacing:1px}
+h1{font-size:clamp(25px,4vw,37px);margin:25px 0 0;letter-spacing:-1px}h2{font-size:19px;margin:0 0 10px}p{margin:8px 0 14px}small,footer,.muted{color:#5a7080;font-size:13px}footer{margin-top:24px}button,select,input{font:inherit;border:1px solid #ccd7de;border-radius:8px;padding:8px 12px;color:inherit;background:white;max-width:100%}button,select,summary{cursor:pointer}button:hover{background:var(--mist);color:var(--accent)}button.main,button.active{background:var(--accent);color:white;border-color:var(--accent)}button:disabled{opacity:.6;cursor:default}nav{justify-content:flex-start;margin-top:20px;gap:8px}article,.panel{background:white;border:1px solid #e0e5eb;border-radius:15px;padding:21px;min-width:0;margin:14px 0}article article{padding:15px}.grid{display:grid;grid-template-columns:1.35fr 1fr;gap:18px}.grid>div{min-width:0}.note{background:var(--mist);color:var(--accent);padding:15px 17px;border-radius:10px;margin:12px 0}.tag{background:var(--mist);color:var(--accent);padding:3px 9px;border-radius:6px;font-size:13px;font-weight:600}summary{font-weight:600}details{padding:12px 0;border-bottom:1px solid #edf0f3}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;font-size:14px;white-space:nowrap}td,th{text-align:left;padding:10px;border-bottom:1px solid #e6ebef}th{color:#506476;background:#f7f9fa;font-weight:500}strong{color:var(--accent)}.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:20px 0}.cards div{background:white;padding:15px;border-radius:12px;border:1px solid #e0e5eb}.cards strong{display:block;font-size:24px}.cards div:first-child{background:#193348;color:white}.cards div:first-child strong{color:white}input:focus,button:focus-visible{outline:3px solid #7caebc}.hide,[hidden]{display:none!important}
+@media(max-width:780px){main{padding:14px}.grid{display:block}.cards{grid-template-columns:1fr 1fr}.cards strong{font-size:19px}article{padding:14px}nav{gap:6px}button{padding:7px 9px}}
+body{--accent:#264da3;--mist:#e8efff}.grid{grid-template-columns:1.2fr 1fr}label{display:block;font-size:14px;margin:8px 0}label input,label select{width:100%}.split{display:grid;grid-template-columns:1fr 1fr;gap:10px}.order{display:block;text-align:left;width:100%;margin-top:10px;padding:14px}.selected{border:2px solid var(--accent);background:#f3f7ff}.rail{background:#edf1f7;border-radius:9px;overflow:hidden;height:10px;margin:7px 0 20px}.rail div{height:100%;background:#315bbf}.warn{color:#a64323}.danger{color:#9b331c}#msg{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);padding:11px 20px;border-radius:12px;background:#163854;color:white;z-index:9;min-width:240px;text-align:center}.amount{font-weight:650;font-size:19px}.timeline{border-left:2px solid #ccdaf3;padding:0 0 14px 16px;overflow-wrap:anywhere}.timeline:last-child{padding-bottom:0}button{overflow-wrap:anywhere}#detail{overflow-wrap:anywhere}h2{margin-top:4px}
+</style>
+<main><header><b>采序　/　PROCUREMENT</b><span id="storage">模拟业务 · 非真实订单</span><div class="row">当前角色<select id="role" aria-label="角色" onchange="draw()"><option>主管</option><option>申请人</option><option>财务</option><option>采购</option><option>仓管</option></select></div></header>
+<div class="row"><h1>采购管理工作台</h1><nav><button onclick="resetAll()">恢复示例</button><button onclick="ledger()">导出流水</button><button onclick="csv()">导出明细</button><button class="main" onclick="create()">＋ 新建申请</button></nav></div>
+<div class="cards" id="kpi"></div>
+<nav><button id="workTab" onclick="switchTab(0)">申请与审批</button><button id="reportTab" onclick="switchTab(1)">预算与库存</button></nav>
+<section id="work" class="grid"><article><div class="row"><h2>申请单</h2><select id="filter" aria-label="单据筛选" onchange="draw()"><option>全部单据</option><option>我的待办</option><option>已完成</option></select></div><div id="orders"></div></article><article id="detail"></article></section>
+<section id="report" hidden></section><div role="status" hidden id="msg"></div>
+<footer>模拟流程 · 单笔满 10,000 元增加财务复核。提交时预占预算，驳回后释放。角色切换仅供演示，请勿录入真实采购数据。</footer></main>
+<script>
+/*WORKFLOW*/
+const $=id=>document.getElementById(id),money=n=>'¥'+(n/100).toLocaleString('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2})
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const key='procure-simulation-v1'
+let rows=seed(),id=rows.at(-1).id,timer
+try{const x=localStorage.getItem(key);if(x)rows=JSON.parse(x);id=rows.at(-1).id}catch{}
+function save(){
+ try{localStorage.setItem(key,JSON.stringify(rows));$('storage').textContent='模拟业务 · 已保存在本机'}
+ catch{$('storage').textContent='模拟业务 · 仅本次页面有效'}
+}
+function notify(msg){clearTimeout(timer);$('msg').hidden=false;$('msg').textContent=msg;timer=setTimeout(()=>$('msg').hidden=true,3800)}
+function switchTab(n){
+ $('work').hidden=!!n;$('report').hidden=!n
+ $('workTab').className=n?'':'active';$('reportTab').className=n?'active':''
+ draw()
+}
+function resetAll(){if(confirm('清除本地修改并恢复 6 张示例单？')){rows=seed();id=rows.at(-1).id;$('role').value='主管';$('filter').selectedIndex=0;save();switchTab(0)}}
+function draw(){
+ const who=$('role').value
+ const pending=rows.filter(r=>roleFor[r.status]===who)
+ const byDept=Object.keys(budgets).map(k=>({name:k,...summary(rows,k)}))
+ $('kpi').innerHTML=[['我的待办',pending.length+' 单'],['可用预算',money(sum(byDept,d=>d.available))],['已下单金额',money(sum(byDept,d=>d.committed))],['待收货金额',money(sum(byDept,d=>d.open))]].map(([k,v])=>'<div>'+k+'<strong>'+v+'</strong></div>').join('')
+ const list=[$('filter').selectedIndex===0?rows:pending,pending,rows.filter(r=>r.status==='已完成')][$('filter').selectedIndex]
+ if(!list.some(r=>r.id===id))id=list.at(-1)?.id
+ $('orders').innerHTML=list.slice().reverse().map(r=>'<button class="order '+(id===r.id?'selected':'')+'" onclick="selectOrder(\''+esc(r.id)+'\')"><div class="row"><small>'+esc(r.id)+'　'+esc(r.dept)+'</small><span class="tag">'+esc(r.status)+'</span></div><div class="row"><b>'+esc(r.item)+' × '+r.qty+'</b><span class="amount">'+money(total(r))+'</span></div><small>'+esc(r.vendor)+' · 已收 '+r.received+' / '+r.qty+'</small></button>').join('')||'<p>暂无符合条件的单据。</p>'
+ const r=list.find(x=>x.id===id)
+ $('detail').innerHTML=r?detail(r,who):'选择其他筛选条件查看单据。'
+ const vendors=new Map()
+ for(const x of rows.filter(r=>r.po))vendors.set(x.vendor,(vendors.get(x.vendor)||0)+total(x))
+ $('report').innerHTML='<article><h2>部门预算占用</h2>'+byDept.map(d=>'<div class="row"><b>'+d.name+'</b><span>'+money(d.used)+' / '+money(budgets[d.name])+'　可用 '+money(d.available)+'</span></div><div class="rail"><div style="width:'+100*d.used/budgets[d.name]+'%"></div></div>').join('')+'<small>预算占用包括审批中、已批准及已下单的金额。收货不重复扣减预算。</small></article><div class="grid"><article><h2>供应商采购额</h2>'+Array.from(vendors).sort((a,b)=>b[1]-a[1]).map(([k,v])=>'<p class="row"><span>'+esc(k)+'</span><strong>'+money(v)+'</strong></p>').join('')+'</article><article><h2>累计入库数量</h2>'+inventory(rows).map(([k,v])=>'<p class="row"><span>'+esc(k)+'</span><strong>'+v+'</strong></p>').join('')+'</article></div>'
+}
+function selectOrder(k){id=k;draw();if(innerWidth<780)$('detail').scrollIntoView()}
+function fields(r){
+ return '<label>供应商<input id="vendor" maxlength="40" value="'+esc(r?.vendor||'')+'"></label><div class="split"><label>数量<input type="number" min="1" id="qty" value="'+(r?.qty||1)+'"></label><label>单价（元）<input type="number" min="0.01" step="0.01" id="price" value="'+(r?r.price/100:'')+'"></label></div>'
+}
+function create(){
+ $('role').value='申请人';$('filter').selectedIndex=0;switchTab(0)
+ $('detail').innerHTML='<h2>新建申请 · 申请人</h2><label>部门<select id="dept">'+Object.keys(budgets).map(k=>'<option>'+k+'</option>').join('')+'</select></label><label>物品<input id="item" maxlength="40"></label>'+fields()+'<nav><button class="main" onclick="act(\'提交\')">提交申请</button><button onclick="draw()">取消</button></nav>'
+ $('item').focus()
+}
+function detail(r,who){
+ const next=roleFor[r.status],action=actionFor[r.status]
+ let ui=''
+ if(next&&next!==who)ui='<button onclick="takeRole(\''+next+'\')">切换到'+next+'处理 →</button>'
+ else if(next){
+  if(action==='重提')ui+=fields(r)
+  if(action==='入库')ui+='<label>本次入库数量<input type="number" id="units" value="'+(r.qty-r.received)+'"></label>'
+  ui+='<label>备注（驳回时必填）<input id="note" maxlength="140"></label><nav><button class="main" onclick="act(\''+action+'\')">'+action+'</button>'+(action==='通过'?'<button class="danger" onclick="act(\'驳回\')">驳回</button>':'')+'</nav>'
+ }
+ return '<small>'+esc(r.id)+'　'+esc(r.po)+'</small><h2>'+esc(r.item)+' · '+esc(r.status)+'</h2><p>'+esc(r.vendor)+'　'+money(r.price)+' × '+r.qty+'</p><div class="note">申请总额 '+money(total(r))+'　已收 '+r.received+' / '+r.qty+'<br>'+(total(r)>=1000000?'需主管与财务两级审批':'主管审批后可下单')+'</div>'+ui+'<hr style="border:0;border-top:1px solid #e4e9ec;margin:22px 0"><h2>流转记录</h2>'+r.history.slice().reverse().map(h=>'<div class="timeline"><small>'+new Date(h.time).toLocaleString('zh-CN')+'</small><br><b>'+esc(h.actor)+' · '+esc(h.action)+'</b>　'+esc(h.after)+'<br><small>'+esc(h.vendor)+' · '+h.qty+' × '+money(h.price)+(h.units?' · 本次入库 '+h.units:'')+'</small><br>'+esc(h.note)+'</div>').join('')
+}
+function takeRole(role){$('role').value=role;draw()}
+function act(a){
+ try{
+  const value=k=>$(k)?.value.trim()||''
+  if(['提交','重提'].includes(a))need(/^\d+(\.\d{1,2})?$/.test(value('price')),'单价请保留至多两位小数')
+  const args={vendor:value('vendor'),qty:Number(value('qty')),price:Math.round(100*Number(value('price'))),dept:value('dept'),item:value('item'),units:Number(value('units')),note:value('note')}
+  rows=change(rows,$('role').value,a,id,args)
+  if(a==='提交')id=rows.at(-1).id
+  save();$('filter').selectedIndex=0;draw();notify(id+' · '+a+'成功')
+ }catch(e){notify(e.message)}
+}
+function ledger(){
+ const a=document.createElement('a');a.download='ledger.json';a.href=URL.createObjectURL(new Blob([JSON.stringify(rows,null,2)],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+}
+function csv(){
+ const quote=x=>'"'+String(x).replace(/^([\s]*[=+@-])/,"'$1").replaceAll('"','""')+'"'
+ const text=[['申请单','采购单','部门','物品','供应商','数量','单价元','总额元','累计入库','状态'],...rows.map(r=>[r.id,r.po,r.dept,r.item,r.vendor,r.qty,r.price/100,total(r)/100,r.received,r.status])].map(row=>row.map(quote).join(',')).join('\r\n')
+ const a=document.createElement('a');a.download='采购记录.csv';a.href=URL.createObjectURL(new Blob(['\ufeff'+text],{type:'text/csv;charset=utf-8'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+}
+switchTab(0)
+</script></html>

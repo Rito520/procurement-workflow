@@ -1,0 +1,272 @@
+[
+  {
+    "id": "PR-001",
+    "dept": "行政部",
+    "item": "打印耗材",
+    "qty": 20,
+    "price": 12000,
+    "vendor": "青禾办公",
+    "received": 20,
+    "po": "PO-001",
+    "status": "已完成",
+    "history": [
+      {
+        "time": "2026-12-01T02:00:00.000Z",
+        "actor": "申请人",
+        "action": "提交",
+        "before": "未提交",
+        "after": "待主管审批",
+        "note": "",
+        "qty": 20,
+        "price": 12000,
+        "vendor": "青禾办公",
+        "units": 0
+      },
+      {
+        "time": "2026-12-01T05:00:00.000Z",
+        "actor": "主管",
+        "action": "通过",
+        "before": "待主管审批",
+        "after": "待下单",
+        "note": "",
+        "qty": 20,
+        "price": 12000,
+        "vendor": "青禾办公",
+        "units": 0
+      },
+      {
+        "time": "2026-12-01T08:00:00.000Z",
+        "actor": "采购",
+        "action": "下单",
+        "before": "待下单",
+        "after": "待收货",
+        "note": "",
+        "qty": 20,
+        "price": 12000,
+        "vendor": "青禾办公",
+        "units": 0
+      },
+      {
+        "time": "2026-12-01T11:00:00.000Z",
+        "actor": "仓管",
+        "action": "入库",
+        "before": "待收货",
+        "after": "已完成",
+        "note": "",
+        "qty": 20,
+        "price": 12000,
+        "vendor": "青禾办公",
+        "units": 20
+      }
+    ]
+  },
+  {
+    "id": "PR-002",
+    "dept": "技术部",
+    "item": "显示器",
+    "qty": 10,
+    "price": 180000,
+    "vendor": "星河设备",
+    "received": 4,
+    "po": "PO-002",
+    "status": "部分入库",
+    "history": [
+      {
+        "time": "2026-12-01T14:00:00.000Z",
+        "actor": "申请人",
+        "action": "提交",
+        "before": "未提交",
+        "after": "待主管审批",
+        "note": "",
+        "qty": 10,
+        "price": 180000,
+        "vendor": "星河设备",
+        "units": 0
+      },
+      {
+        "time": "2026-12-01T17:00:00.000Z",
+        "actor": "主管",
+        "action": "通过",
+        "before": "待主管审批",
+        "after": "待财务复核",
+        "note": "",
+        "qty": 10,
+        "price": 180000,
+        "vendor": "星河设备",
+        "units": 0
+      },
+      {
+        "time": "2026-12-01T20:00:00.000Z",
+        "actor": "财务",
+        "action": "通过",
+        "before": "待财务复核",
+        "after": "待下单",
+        "note": "",
+        "qty": 10,
+        "price": 180000,
+        "vendor": "星河设备",
+        "units": 0
+      },
+      {
+        "time": "2026-12-01T23:00:00.000Z",
+        "actor": "采购",
+        "action": "下单",
+        "before": "待下单",
+        "after": "待收货",
+        "note": "",
+        "qty": 10,
+        "price": 180000,
+        "vendor": "星河设备",
+        "units": 0
+      },
+      {
+        "time": "2026-12-02T02:00:00.000Z",
+        "actor": "仓管",
+        "action": "入库",
+        "before": "待收货",
+        "after": "部分入库",
+        "note": "",
+        "qty": 10,
+        "price": 180000,
+        "vendor": "星河设备",
+        "units": 4
+      }
+    ]
+  },
+  {
+    "id": "PR-003",
+    "dept": "运营部",
+    "item": "直播灯",
+    "qty": 8,
+    "price": 56000,
+    "vendor": "星河设备",
+    "received": 0,
+    "po": "",
+    "status": "待下单",
+    "history": [
+      {
+        "time": "2026-12-02T05:00:00.000Z",
+        "actor": "申请人",
+        "action": "提交",
+        "before": "未提交",
+        "after": "待主管审批",
+        "note": "",
+        "qty": 8,
+        "price": 56000,
+        "vendor": "星河设备",
+        "units": 0
+      },
+      {
+        "time": "2026-12-02T08:00:00.000Z",
+        "actor": "主管",
+        "action": "通过",
+        "before": "待主管审批",
+        "after": "待下单",
+        "note": "",
+        "qty": 8,
+        "price": 56000,
+        "vendor": "星河设备",
+        "units": 0
+      }
+    ]
+  },
+  {
+    "id": "PR-004",
+    "dept": "行政部",
+    "item": "会议桌",
+    "qty": 4,
+    "price": 250000,
+    "vendor": "青禾办公",
+    "received": 0,
+    "po": "",
+    "status": "待财务复核",
+    "history": [
+      {
+        "time": "2026-12-02T11:00:00.000Z",
+        "actor": "申请人",
+        "action": "提交",
+        "before": "未提交",
+        "after": "待主管审批",
+        "note": "",
+        "qty": 4,
+        "price": 250000,
+        "vendor": "青禾办公",
+        "units": 0
+      },
+      {
+        "time": "2026-12-02T14:00:00.000Z",
+        "actor": "主管",
+        "action": "通过",
+        "before": "待主管审批",
+        "after": "待财务复核",
+        "note": "",
+        "qty": 4,
+        "price": 250000,
+        "vendor": "青禾办公",
+        "units": 0
+      }
+    ]
+  },
+  {
+    "id": "PR-005",
+    "dept": "运营部",
+    "item": "展架",
+    "qty": 15,
+    "price": 24000,
+    "vendor": "方圆展陈",
+    "received": 0,
+    "po": "",
+    "status": "已驳回",
+    "history": [
+      {
+        "time": "2026-12-02T17:00:00.000Z",
+        "actor": "申请人",
+        "action": "提交",
+        "before": "未提交",
+        "after": "待主管审批",
+        "note": "",
+        "qty": 15,
+        "price": 24000,
+        "vendor": "方圆展陈",
+        "units": 0
+      },
+      {
+        "time": "2026-12-02T20:00:00.000Z",
+        "actor": "主管",
+        "action": "驳回",
+        "before": "待主管审批",
+        "after": "已驳回",
+        "note": "请核对展位数量，按实际需求调整。",
+        "qty": 15,
+        "price": 24000,
+        "vendor": "方圆展陈",
+        "units": 0
+      }
+    ]
+  },
+  {
+    "id": "PR-006",
+    "dept": "技术部",
+    "item": "键盘",
+    "qty": 10,
+    "price": 20000,
+    "vendor": "星河设备",
+    "received": 0,
+    "po": "",
+    "status": "待主管审批",
+    "history": [
+      {
+        "time": "2026-12-02T23:00:00.000Z",
+        "actor": "申请人",
+        "action": "提交",
+        "before": "未提交",
+        "after": "待主管审批",
+        "note": "",
+        "qty": 10,
+        "price": 20000,
+        "vendor": "星河设备",
+        "units": 0
+      }
+    ]
+  }
+]

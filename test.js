@@ -1,0 +1,33 @@
+const test=require('node:test'),a=require('node:assert/strict')
+const {seed,summary,change,inventory}=require('./workflow')
+const base={dept:'行政部',item:'设备',price:1000000,qty:1,vendor:'供应商'}
+const start=(_,d={})=>change([],'申请人','提交',null,{...base,...d})
+const approve=rows=>change(rows,'主管','通过','PR-001')
+const ok=(name,f)=>test(name,f)
+ok('低于万元直接下单',()=>a.equal(approve(start(null,{price:999999}))[0].status,'待下单'))
+ok('恰好万元需财务',()=>a.equal(approve(start())[0].status,'待财务复核'))
+ok('不能跳过财务',()=>a.throws(()=>change(approve(start()),'采购','下单','PR-001')))
+ok('非申请人不得新建',()=>a.throws(()=>change([],'主管','提交',null,base)))
+ok('超预算',()=>a.throws(()=>start(null,{qty:4})))
+ok('累计预算',()=>a.throws(()=>change(start(null,{qty:3}),'申请人','提交',null,base)))
+ok('无理由不可驳回',()=>a.throws(()=>change(start(),'主管','驳回','PR-001')))
+ok('驳回释放预算',()=>a.equal(summary(change(start(),'主管','驳回','PR-001',{note:'核价'}),'行政部').used,0))
+ok('重提保留历史并重新审批',()=>{
+ const r=change(seed(),'申请人','重提','PR-005',base)[4]
+ a.equal(r.history.length,3);a.equal(r.status,'待主管审批');a.equal(r.history[0].qty,15)
+})
+ok('重提需重新核算预算',()=>a.throws(()=>change(seed(),'申请人','重提','PR-005',{...base,qty:20})))
+ok('分批收货不重复计订单金额',()=>{
+ const r=change(seed(),'仓管','入库','PR-002',{units:1})
+ a.equal(summary(r,'技术部').committed,1800000);a.equal(summary(r,'技术部').open,900000)
+})
+ok('收齐后更新库存',()=>{
+ const r=change(seed(),'仓管','入库','PR-002',{units:6})
+ a.equal(r[1].status,'已完成');a.equal(new Map(inventory(r)).get('显示器'),10)
+})
+ok('超收时原单不变',()=>{const r=seed();a.throws(()=>change(r,'仓管','入库','PR-002',{units:7}));a.equal(r[1].received,4)})
+ok('不能重复收货',()=>a.throws(()=>change(seed(),'仓管','入库','PR-001',{units:1})))
+ok('负数单价',()=>a.throws(()=>start(null,{price:-1})))
+ok('小数数量',()=>a.throws(()=>start(null,{qty:1.2})))
+ok('财务驳回',()=>a.equal(change(seed(),'财务','驳回','PR-004',{note:'预算调整'})[3].status,'已驳回'))
+ok('财务通过后生成采购单',()=>a.equal(change(change(seed(),'财务','通过','PR-004'),'采购','下单','PR-004')[3].po,'PO-004'))
